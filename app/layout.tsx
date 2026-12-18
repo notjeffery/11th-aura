@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import AnnouncementPopup from "@/components/AnnouncementPopup";
+import PublicOnly from "@/components/PublicOnly";
 import { getActiveAnnouncement } from "@/lib/announcements";
 import "./globals.css";
 
@@ -42,11 +43,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${display.variable} ${script.variable} ${sans.variable}`}>
       <body className="bg-ivory font-sans text-neutral-900 antialiased">
-        <Navbar />
+        <PublicOnly>
+          <Navbar />
+        </PublicOnly>
         {children}
-        <Footer />
-        <WhatsAppButton />
-        <AnnouncementPopup announcement={announcement} />
+        <PublicOnly>
+          <Footer />
+          <WhatsAppButton />
+          <AnnouncementPopup announcement={announcement} />
+        </PublicOnly>
       </body>
     </html>
   );

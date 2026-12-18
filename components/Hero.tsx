@@ -12,7 +12,7 @@ const PERIOD = 2.4;
 const FADE = 0.5;
 const FIRST_SWAP = 1.2;
 
-// When "11th", the tagline and buttons start appearing (ms after the letters show)
+// When "11th" and the buttons start appearing (ms after the letters show)
 const REVEAL_DELAY = 300;
 
 // Gold silk: shown while clips load, and as the still frame for reduced motion
@@ -320,14 +320,10 @@ export default function Hero() {
       </div>
 
       <div
-        className={`mt-8 text-center transition duration-700 sm:mt-10 ${
+        className={`mt-10 text-center transition duration-700 sm:mt-12 ${
           revealed ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
         }`}
       >
-        {/* TODO: replace with her tagline */}
-        <p className="mb-6 text-[17px] tracking-wide text-[#e9dcea]">
-          Find your scent, in sizes from 10ml to 100ml.
-        </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link
             href="/shop"
