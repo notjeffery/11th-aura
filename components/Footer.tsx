@@ -17,6 +17,7 @@ export default function Footer() {
           <Link href="/about" className="hover:text-gold-light">About</Link>
           <Link href="/#how-to-order" className="hover:text-gold-light">How to order</Link>
           <Link href="/contact" className="hover:text-gold-light">Contact</Link>
+          <Link href="/review" className="hover:text-gold-light">Leave a review</Link>
         </nav>
 
         <div className="flex flex-col gap-3 text-[15px]">
