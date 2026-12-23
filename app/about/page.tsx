@@ -30,27 +30,29 @@ export default function AboutPage() {
         <h1 className="mx-auto mt-2 max-w-3xl font-display text-4xl leading-tight sm:text-6xl">
           The meaning of <span className="font-script text-gold-light">11th</span> Aura
         </h1>
-        {/* TODO: replace with her opening line */}
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-ivory/80">
-          11th Aura is a fragrance house built on a simple idea: the right scent changes how a room remembers you.
+          Fragrance is more than smelling good. It&apos;s an expression of personality, the signature people remember
+          you by long after you&apos;ve left the room.
         </p>
       </section>
 
       <section className="bg-ivory px-4 py-20 sm:px-6 sm:py-28">
-        <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2 md:gap-16">
-          <div>
-            <h2 className="font-display text-3xl text-plum sm:text-4xl">Why “11th”</h2>
-            {/* TODO: her explanation of the name, in her own words */}
-            <p className="mt-5 text-[17px] leading-relaxed text-neutral-700">
-              Placeholder: her explanation of what “11th” means goes here.
-            </p>
+        <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-16">
+          <div
+            className="relative grid aspect-square place-items-center overflow-hidden rounded-3xl bg-plum bg-[radial-gradient(90%_70%_at_30%_20%,#5A2A55_0%,#3E1A3D_55%,#2A0F28_100%)]"
+            aria-hidden="true"
+          >
+            <span className="font-script text-[clamp(120px,22vw,220px)] leading-none text-gold/90">11</span>
           </div>
+
           <div>
-            <h2 className="font-display text-3xl text-plum sm:text-4xl">Why “Aura”</h2>
-            {/* TODO: replace with her words */}
+            <h2 className="font-display text-3xl text-plum sm:text-4xl">Why 11th Aura</h2>
             <p className="mt-5 text-[17px] leading-relaxed text-neutral-700">
-              A fragrance is the part of you people notice before you speak and remember after you leave. That
-              presence is your aura, and helping you find yours is what we do.
+              Aura is the energy a person carries. For us, it means presence, individuality, elegance and the feeling
+              you leave behind. It&apos;s not just about owning beautiful things, but how they make you feel.
+            </p>
+            <p className="mt-6 border-l-2 border-gold pl-5 font-display text-2xl leading-snug text-plum">
+              Two ones side by side: you and your signature scent.
             </p>
           </div>
         </div>

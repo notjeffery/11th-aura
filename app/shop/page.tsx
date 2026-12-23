@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import ShopSort from "@/components/shop/ShopSort";
-import { FAMILIES, GENDERS, familyLabel, genderLabel } from "@/lib/catalog";
+import { FAMILIES, GENDERS, TYPES, familyLabel, genderLabel } from "@/lib/catalog";
 import { getShopProducts, type ShopSort as SortKey } from "@/lib/products";
 import { whatsappLink } from "@/lib/site";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Browse every 11th Aura fragrance by category and scent, in 10ml to 100ml sizes.",
 };
 
-type Search = { gender?: string; family?: string; sort?: string };
+type Search = { type?: string; gender?: string; family?: string; sort?: string };
 
 const SORTS: SortKey[] = ["featured", "newest", "price-asc", "price-desc"];
 
@@ -42,14 +42,16 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 }
 
 export default async function ShopPage({ searchParams }: { searchParams: Search }) {
+  const type = TYPES.some((t) => t.slug === searchParams.type) ? searchParams.type : undefined;
   const gender = GENDERS.some((g) => g.slug === searchParams.gender) ? searchParams.gender : undefined;
   const family = FAMILIES.some((f) => f.slug === searchParams.family) ? searchParams.family : undefined;
   const sort = SORTS.includes(searchParams.sort as SortKey) ? (searchParams.sort as SortKey) : "featured";
-  const current: Search = { gender, family, sort: sort === "featured" ? undefined : sort };
+  const current: Search = { type, gender, family, sort: sort === "featured" ? undefined : sort };
 
-  const products = await getShopProducts({ gender, family, sort });
+  const products = await getShopProducts({ type, gender, family, sort });
 
-  const heading = [genderLabel(gender), familyLabel(family)].filter(Boolean).join(" · ") || "The collection";
+  const typeName = TYPES.find((t) => t.slug === type)?.label;
+  const heading = [typeName, genderLabel(gender), familyLabel(family)].filter(Boolean).join(" · ") || "The collection";
 
   return (
     <main className="min-h-screen bg-ivory pt-16">
@@ -63,29 +65,52 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
         </div>
       </section>
 
-      <section className="sticky top-16 z-20 border-b border-neutral-200 bg-ivory/95 px-4 py-3 backdrop-blur sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            <Chip href={hrefWith(current, { gender: undefined })} active={!gender}>
-              All
-            </Chip>
-            {GENDERS.map((g) => (
-              <Chip key={g.slug} href={hrefWith(current, { gender: g.slug })} active={gender === g.slug}>
-                {g.label}
-              </Chip>
-            ))}
-            <span className="mx-1 w-px shrink-0 self-stretch bg-neutral-300" aria-hidden="true" />
-            {FAMILIES.map((f) => (
-              <Chip
-                key={f.slug}
-                href={hrefWith(current, { family: family === f.slug ? undefined : f.slug })}
-                active={family === f.slug}
-              >
-                {f.label}
-              </Chip>
-            ))}
+      <section className="z-20 border-b border-neutral-200 bg-ivory/95 px-4 py-3 backdrop-blur sm:px-6 md:sticky md:top-16">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3">
+          {/* Product type: perfume oils first, as her main product */}
+          <div role="tablist" aria-label="Product type" className="flex gap-6 border-b border-neutral-200">
+            {[{ slug: undefined, label: "All" }, ...TYPES].map((t) => {
+              const active = type === t.slug;
+              return (
+                <Link
+                  key={t.label}
+                  role="tab"
+                  aria-selected={active}
+                  href={hrefWith(current, { type: t.slug })}
+                  scroll={false}
+                  className={`-mb-px border-b-2 pb-2 font-display text-lg transition sm:text-xl ${
+                    active ? "border-gold text-plum" : "border-transparent text-plum/50 hover:text-plum"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              );
+            })}
           </div>
-          <ShopSort value={sort} />
+
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <Chip href={hrefWith(current, { gender: undefined })} active={!gender}>
+                Everyone
+              </Chip>
+              {GENDERS.map((g) => (
+                <Chip key={g.slug} href={hrefWith(current, { gender: g.slug })} active={gender === g.slug}>
+                  {g.label}
+                </Chip>
+              ))}
+              <span className="mx-1 w-px shrink-0 self-stretch bg-neutral-300" aria-hidden="true" />
+              {FAMILIES.map((f) => (
+                <Chip
+                  key={f.slug}
+                  href={hrefWith(current, { family: family === f.slug ? undefined : f.slug })}
+                  active={family === f.slug}
+                >
+                  {f.label}
+                </Chip>
+              ))}
+            </div>
+            <ShopSort value={sort} />
+          </div>
         </div>
       </section>
 

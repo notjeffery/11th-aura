@@ -6,6 +6,7 @@ export type ProductCardData = {
   name: string;
   description: string | null;
   image_url: string | null;
+  product_type: string;
   gender: string | null;
   scent_family: string | null;
   fromPriceKobo: number | null;
@@ -25,6 +26,7 @@ type Row = {
   name: string;
   description: string | null;
   image_url: string | null;
+  product_type: string;
   gender: string | null;
   scent_family: string | null;
   product_variants: { price_kobo: number; in_stock: boolean }[] | null;
@@ -38,7 +40,7 @@ type SpotlightRow = Row & {
 };
 
 const CARD_FIELDS =
-  "id, slug, name, description, image_url, gender, scent_family, product_variants(price_kobo, in_stock)";
+  "id, slug, name, description, image_url, product_type, gender, scent_family, product_variants(price_kobo, in_stock)";
 
 function toCard(row: Row): ProductCardData {
   const variants = row.product_variants ?? [];
@@ -50,11 +52,17 @@ function toCard(row: Row): ProductCardData {
     name: row.name,
     description: row.description,
     image_url: row.image_url,
+    product_type: row.product_type,
     gender: row.gender,
     scent_family: row.scent_family,
     fromPriceKobo: prices.length ? Math.min(...prices) : null,
     inStock: available.length > 0,
   };
+}
+
+// Perfume oils first (her main product), keeping the existing order within each group
+function oilsFirst(cards: ProductCardData[]) {
+  return [...cards.filter((c) => c.product_type === "oil"), ...cards.filter((c) => c.product_type !== "oil")];
 }
 
 export async function getProducts(
@@ -72,14 +80,15 @@ export async function getProducts(
     console.error(error);
     return [];
   }
-  return ((data ?? []) as unknown as Row[]).map(toCard);
+  return oilsFirst(((data ?? []) as unknown as Row[]).map(toCard));
 }
 
-// Shop page: filter by category and scent family, then sort
+// Shop page: filter by type, category and scent family, then sort
 export async function getShopProducts(
-  opts: { gender?: string; family?: string; sort?: ShopSort } = {}
+  opts: { type?: string; gender?: string; family?: string; sort?: ShopSort } = {}
 ): Promise<ProductCardData[]> {
   let query = supabasePublic.from("products").select(CARD_FIELDS);
+  if (opts.type) query = query.eq("product_type", opts.type);
   if (opts.gender) query = query.eq("gender", opts.gender);
   if (opts.family) query = query.eq("scent_family", opts.family);
 
@@ -94,7 +103,8 @@ export async function getShopProducts(
     return [];
   }
 
-  const cards = ((data ?? []) as unknown as Row[]).map(toCard);
+  let cards = ((data ?? []) as unknown as Row[]).map(toCard);
+  if (!opts.sort || opts.sort === "featured") cards = oilsFirst(cards);
   const price = (p: ProductCardData) => p.fromPriceKobo ?? Number.POSITIVE_INFINITY;
 
   if (opts.sort === "price-asc") cards.sort((a, b) => price(a) - price(b));
@@ -150,6 +160,7 @@ export type ProductDetail = {
   name: string;
   description: string | null;
   image_url: string | null;
+  product_type: string;
   gender: string | null;
   scent_family: string | null;
   notes: { top: string | null; heart: string | null; base: string | null };
@@ -168,7 +179,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   const { data, error } = await supabasePublic
     .from("products")
     .select(
-      "id, slug, name, description, image_url, gender, scent_family, notes_top, notes_heart, notes_base, variants:product_variants(id, size_ml, price_kobo, in_stock)"
+      "id, slug, name, description, image_url, product_type, gender, scent_family, notes_top, notes_heart, notes_base, variants:product_variants(id, size_ml, price_kobo, in_stock)"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -186,6 +197,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     name: row.name,
     description: row.description,
     image_url: row.image_url,
+    product_type: row.product_type,
     gender: row.gender,
     scent_family: row.scent_family,
     notes: { top: row.notes_top, heart: row.notes_heart, base: row.notes_base },

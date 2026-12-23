@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
-import { FAMILIES, GENDERS } from "@/lib/catalog";
+import { FAMILIES, GENDERS, TYPES } from "@/lib/catalog";
 import { revalidateSite } from "@/app/admin/actions";
 
 const SIZES = [10, 20, 30, 50, 100] as const;
@@ -16,6 +16,7 @@ export type ProductFormData = {
   slug: string;
   description: string | null;
   image_url: string | null;
+  product_type: string;
   gender: string;
   scent_family: string | null;
   notes_top: string | null;
@@ -101,6 +102,7 @@ export default function ProductForm({ initial }: { initial?: ProductFormData }) 
   const [slugEdited, setSlugEdited] = useState(Boolean(initial));
   const [showSlug, setShowSlug] = useState(false);
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [productType, setProductType] = useState(initial?.product_type ?? "oil");
   const [gender, setGender] = useState(initial?.gender ?? "unisex");
   const [family, setFamily] = useState(initial?.scent_family ?? "");
   const [notesTop, setNotesTop] = useState(initial?.notes_top ?? "");
@@ -185,6 +187,7 @@ export default function ProductForm({ initial }: { initial?: ProductFormData }) 
       slug: cleanSlug,
       description: description.trim() || null,
       image_url: imageUrl,
+      product_type: productType,
       gender,
       scent_family: family || null,
       notes_top: notesTop.trim() || null,
@@ -369,7 +372,17 @@ export default function ProductForm({ initial }: { initial?: ProductFormData }) 
           />
         </label>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <label className="block text-sm text-neutral-700">
+            Type
+            <select value={productType} onChange={(e) => setProductType(e.target.value)} className={input}>
+              {TYPES.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.single}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="block text-sm text-neutral-700">
             Category
             <select value={gender} onChange={(e) => setGender(e.target.value)} className={input}>

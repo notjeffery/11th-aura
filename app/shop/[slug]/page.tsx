@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AddToCart from "@/components/product/AddToCart";
 import ProductCard from "@/components/ProductCard";
-import { familyLabel, genderLabel } from "@/lib/catalog";
+import { familyLabel, genderLabel, typeLabel } from "@/lib/catalog";
 import { getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { whatsappLink } from "@/lib/site";
 
@@ -25,7 +25,9 @@ export default async function ProductPage({ params }: { params: { slug: string }
   if (!product) notFound();
 
   const related = await getRelatedProducts(product);
-  const meta = [genderLabel(product.gender), familyLabel(product.scent_family)].filter(Boolean).join(" · ");
+  const meta = [typeLabel(product.product_type), genderLabel(product.gender), familyLabel(product.scent_family)]
+    .filter(Boolean)
+    .join(" · ");
   const notes = [
     { label: "Top", value: product.notes.top },
     { label: "Heart", value: product.notes.heart },

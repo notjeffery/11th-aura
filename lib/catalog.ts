@@ -1,3 +1,9 @@
+// Product types: perfume oils are her main product, so they come first everywhere
+export const TYPES = [
+  { slug: "oil", label: "Perfume Oils", single: "Perfume oil" },
+  { slug: "fragrance", label: "Other Fragrances", single: "Fragrance" },
+] as const;
+
 export const GENDERS = [
   { slug: "women", label: "Women", tone: "from-[#7a2d5e] to-plum" },
   { slug: "men", label: "Men", tone: "from-[#2b1f3f] to-plum-deep" },
@@ -11,12 +17,17 @@ export const FAMILIES = [
   { slug: "sweet", label: "Sweet", blurb: "Vanilla, amber, gourmand", tone: "from-[#c08a4a] to-[#6b3f1f]" },
 ] as const;
 
+export type ProductType = (typeof TYPES)[number]["slug"];
 export type Gender = (typeof GENDERS)[number]["slug"];
 export type Family = (typeof FAMILIES)[number]["slug"];
 
 // Optional tile photos: drop files into public/categories/ and list them here,
 // e.g. women: "/categories/women.jpg". Tiles without a photo use a colour gradient.
 export const CATEGORY_IMAGES: Partial<Record<Gender | Family, string>> = {};
+
+export function typeLabel(slug?: string | null) {
+  return TYPES.find((t) => t.slug === slug)?.single ?? null;
+}
 
 export function genderLabel(slug?: string | null) {
   return GENDERS.find((g) => g.slug === slug)?.label ?? null;

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { familyLabel, genderLabel } from "@/lib/catalog";
+import { familyLabel, genderLabel, typeLabel } from "@/lib/catalog";
 import { naira } from "@/lib/format";
 
 type Row = {
   id: string;
   name: string;
   image_url: string | null;
+  product_type: string;
   gender: string | null;
   scent_family: string | null;
   is_active: boolean;
@@ -26,7 +27,7 @@ export default async function AdminProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, image_url, gender, scent_family, is_active, is_new, is_bestseller, is_spotlight, product_variants(size_ml, price_kobo, in_stock)"
+      "id, name, image_url, product_type, gender, scent_family, is_active, is_new, is_bestseller, is_spotlight, product_variants(size_ml, price_kobo, in_stock)"
     )
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
@@ -65,7 +66,9 @@ export default async function AdminProducts() {
                 ? naira(prices[0])
                 : `${naira(Math.min(...prices))} – ${naira(Math.max(...prices))}`
               : "No prices";
-            const meta = [genderLabel(p.gender), familyLabel(p.scent_family)].filter(Boolean).join(" · ");
+            const meta = [typeLabel(p.product_type), genderLabel(p.gender), familyLabel(p.scent_family)]
+              .filter(Boolean)
+              .join(" · ");
 
             return (
               <li key={p.id}>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { naira } from "@/lib/format";
-import { familyLabel, genderLabel } from "@/lib/catalog";
+import { familyLabel, genderLabel, typeLabel } from "@/lib/catalog";
 import type { ProductCardData } from "@/lib/products";
 
 function BottlePlaceholder() {
@@ -17,7 +17,9 @@ function BottlePlaceholder() {
 
 export default function ProductCard({ product }: { product: ProductCardData }) {
   const href = `/shop/${product.slug}`;
-  const meta = [genderLabel(product.gender), familyLabel(product.scent_family)].filter(Boolean).join(" · ");
+  const meta = [typeLabel(product.product_type), genderLabel(product.gender), familyLabel(product.scent_family)]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <article className="group flex h-full flex-col">

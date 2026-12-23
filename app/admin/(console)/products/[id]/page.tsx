@@ -8,7 +8,7 @@ export default async function EditProductPage({ params }: { params: { id: string
   const { data } = await supabase
     .from("products")
     .select(
-      "id, name, slug, description, image_url, gender, scent_family, notes_top, notes_heart, notes_base, is_active, is_new, is_bestseller, is_spotlight, spotlight_tagline, variants:product_variants(size_ml, price_kobo, in_stock)"
+      "id, name, slug, description, image_url, product_type, gender, scent_family, notes_top, notes_heart, notes_base, is_active, is_new, is_bestseller, is_spotlight, spotlight_tagline, variants:product_variants(size_ml, price_kobo, in_stock)"
     )
     .eq("id", params.id)
     .maybeSingle();
