@@ -39,6 +39,12 @@ export default function AdminNav() {
           <Link href="/" target="_blank" className="text-ivory/70 hover:text-ivory">
             View site
           </Link>
+          <Link
+            href="/admin/account"
+            className={pathname?.startsWith("/admin/account") ? "text-ivory" : "text-ivory/70 hover:text-ivory"}
+          >
+            Account
+          </Link>
           <SignOutButton className="text-gold-light hover:text-ivory" />
         </div>
       </div>
