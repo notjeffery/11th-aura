@@ -3,7 +3,7 @@ import { whatsappLink } from "@/lib/site";
 const steps = [
   { title: "Choose your fragrance", body: "Browse the collection and open any scent to read its notes." },
   { title: "Pick your size", body: "Every fragrance comes in 10ml, 20ml, 30ml, 50ml or 100ml." },
-  { title: "Pay and relax", body: "Check out securely online, or place your order with us on WhatsApp." },
+  { title: "Place your order", body: "Choose delivery or pickup, then pay by bank transfer. Or order with us on WhatsApp." },
 ];
 
 export default function HowToOrder() {

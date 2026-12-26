@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cartSubtotal, cartWhatsAppMessage, useCart, useHydrated } from "@/lib/cart";
-import { DELIVERY_FEE_KOBO } from "@/lib/delivery";
 import { naira } from "@/lib/format";
 import { whatsappLink } from "@/lib/site";
 
@@ -33,7 +32,6 @@ export default function CartView() {
   }
 
   const subtotal = cartSubtotal(items);
-  const total = subtotal + DELIVERY_FEE_KOBO;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -101,12 +99,12 @@ export default function CartView() {
             <dd>{naira(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-neutral-600">Delivery</dt>
-            <dd>{DELIVERY_FEE_KOBO ? naira(DELIVERY_FEE_KOBO) : "Confirmed after order"}</dd>
+            <dt className="text-neutral-600">Delivery or pickup</dt>
+            <dd className="text-right text-neutral-600">Choose at checkout</dd>
           </div>
           <div className="flex justify-between border-t border-neutral-200 pt-3 text-lg text-plum">
             <dt>Total</dt>
-            <dd>{naira(total)}</dd>
+            <dd>{naira(subtotal)}</dd>
           </div>
         </dl>
 

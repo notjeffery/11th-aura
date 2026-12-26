@@ -9,6 +9,7 @@ const links = [
   { href: "/admin/products", label: "Fragrances" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/announcements", label: "Announcements" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 export default function AdminNav() {

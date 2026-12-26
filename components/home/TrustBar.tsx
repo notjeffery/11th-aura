@@ -10,8 +10,8 @@ const items = [
     icon: <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
   },
   {
-    title: "Secure checkout",
-    body: "Pay safely with OPay.",
+    title: "Easy payment",
+    body: "Pay by bank transfer, confirmed by us.",
     icon: <path d="M6 10V8a6 6 0 1 1 12 0v2M5 10h14v11H5zM12 14v3" />,
   },
   {
