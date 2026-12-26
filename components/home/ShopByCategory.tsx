@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORY_IMAGES, FAMILIES, GENDERS } from "@/lib/catalog";
-import { getCategoryCounts } from "@/lib/products";
+import CategoryDecks, { type Deck } from "./CategoryDecks";
+import { getCategoryShowcase } from "@/lib/products";
 
 function countLabel(n?: number) {
   if (!n) return "Coming soon";
@@ -14,21 +15,17 @@ function Tile({
   sub,
   tone,
   image,
-  tall,
 }: {
   href: string;
   label: string;
   sub: string;
   tone: string;
   image?: string;
-  tall?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className={`group relative flex overflow-hidden rounded-2xl bg-gradient-to-br ${tone} ${
-        tall ? "aspect-[3/4]" : "aspect-[4/3] md:aspect-square"
-      }`}
+      className={`group relative flex aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br md:aspect-square ${tone}`}
     >
       {image && (
         <Image
@@ -49,25 +46,25 @@ function Tile({
 }
 
 export default async function ShopByCategory() {
-  const counts = await getCategoryCounts();
+  const { counts, decks, familyImages } = await getCategoryShowcase();
+
+  const genderDecks: Deck[] = GENDERS.map((g) => ({
+    slug: g.slug,
+    label: g.label,
+    tone: g.tone,
+    href: `/shop?gender=${g.slug}`,
+    countLabel: countLabel(counts[g.slug]),
+    cards: decks[g.slug] ?? [],
+  }));
 
   return (
     <section className="bg-ivory px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <h2 className="font-display text-4xl text-plum sm:text-5xl">Shop by category</h2>
 
-        <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-5">
-          {GENDERS.map((g) => (
-            <Tile
-              key={g.slug}
-              href={`/shop?gender=${g.slug}`}
-              label={g.label}
-              sub={countLabel(counts[g.slug])}
-              tone={g.tone}
-              image={CATEGORY_IMAGES[g.slug]}
-              tall
-            />
-          ))}
+        <p className="mt-3 text-neutral-600">Swipe through each collection, or tap a fragrance to see it.</p>
+        <div className="mt-8">
+          <CategoryDecks decks={genderDecks} />
         </div>
 
         <h3 className="mt-16 font-display text-3xl text-plum">Shop by scent</h3>
@@ -79,7 +76,7 @@ export default async function ShopByCategory() {
               label={f.label}
               sub={counts[f.slug] ? `${f.blurb} · ${countLabel(counts[f.slug])}` : f.blurb}
               tone={f.tone}
-              image={CATEGORY_IMAGES[f.slug]}
+              image={CATEGORY_IMAGES[f.slug] ?? familyImages[f.slug]}
             />
           ))}
         </div>

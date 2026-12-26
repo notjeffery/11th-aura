@@ -137,19 +137,44 @@ export async function getSpotlight(): Promise<SpotlightData | null> {
   };
 }
 
-// Product counts per category, for the "Shop by" tiles
-export async function getCategoryCounts(): Promise<Record<string, number>> {
-  const { data, error } = await supabasePublic.from("products").select("gender, scent_family");
+export type CategoryShowcase = {
+  counts: Record<string, number>; // products per category and per scent family
+  decks: Record<string, ProductCardData[]>; // photo decks per category (women, men, unisex)
+  familyImages: Record<string, string>; // one photo per scent family, for the scent tiles
+};
+
+// "Shop by category": counts, plus product photos for the swipeable decks
+export async function getCategoryShowcase(deckSize = 8): Promise<CategoryShowcase> {
+  const empty: CategoryShowcase = { counts: {}, decks: {}, familyImages: {} };
+  const { data, error } = await supabasePublic
+    .from("products")
+    .select(CARD_FIELDS)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
   if (error) {
     console.error(error);
-    return {};
+    return empty;
   }
-  const counts: Record<string, number> = {};
-  for (const row of (data ?? []) as { gender: string | null; scent_family: string | null }[]) {
-    if (row.gender) counts[row.gender] = (counts[row.gender] ?? 0) + 1;
-    if (row.scent_family) counts[row.scent_family] = (counts[row.scent_family] ?? 0) + 1;
+
+  const cards = oilsFirst(((data ?? []) as unknown as Row[]).map(toCard));
+  const ordered = [...cards.filter((c) => c.inStock), ...cards.filter((c) => !c.inStock)];
+  const result = empty;
+
+  for (const c of ordered) {
+    if (c.gender) result.counts[c.gender] = (result.counts[c.gender] ?? 0) + 1;
+    if (c.scent_family) result.counts[c.scent_family] = (result.counts[c.scent_family] ?? 0) + 1;
+    if (!c.image_url) continue;
+
+    if (c.gender) {
+      const deck = (result.decks[c.gender] ??= []);
+      if (deck.length < deckSize) deck.push(c);
+    }
+    if (c.scent_family && !result.familyImages[c.scent_family]) {
+      result.familyImages[c.scent_family] = c.image_url;
+    }
   }
-  return counts;
+  return result;
 }
 
 export type ProductVariant = { id: string; size_ml: number; price_kobo: number; in_stock: boolean };
