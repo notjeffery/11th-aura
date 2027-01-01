@@ -55,6 +55,31 @@ function paymentState(o: Order) {
   return { label: "Payment: confirmed", tone: "bg-green-100 text-green-800" };
 }
 
+// Her payment confirmation message, ready to send to the customer on WhatsApp
+function confirmationMessage(o: Order) {
+  return [
+    "*11th Aura*",
+    "",
+    `Hello ${o.customer_name} ❤️`,
+    "",
+    `Your payment for order #${o.reference} has been successfully confirmed!`,
+    "",
+    "Thank you for shopping with 11th Aura.",
+    "",
+    "We appreciate your patronage and can't wait for you to experience your fragrance.",
+    "",
+    "Find your signature. Leave a lasting impression. ✨",
+    "",
+    "We'll keep you updated on your order.",
+    "",
+    "With love,",
+    "11th Aura",
+  ].join("\n");
+}
+
+// Statuses that mean she has already received the money
+const PAID_STATUSES = ["paid", "processing", "dispatched", "delivered"];
+
 const needsCheck = (o: Order) => o.status === "pending" && !!o.customer_marked_paid_at;
 
 function formatDate(iso: string) {
@@ -190,6 +215,20 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                         : "Waiting for the customer's transfer."}
                     </p>
                     <ConfirmPaymentButton id={o.id} totalKobo={o.total_kobo} />
+                  </div>
+                )}
+
+                {PAID_STATUSES.includes(o.status) && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-green-50 px-4 py-3">
+                    <p className="text-sm text-green-900">Payment confirmed. Let {o.customer_name} know.</p>
+                    <a
+                      href={`https://wa.me/${whatsappNumber(o.customer_phone)}?text=${encodeURIComponent(confirmationMessage(o))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center rounded-full bg-[#25D366] px-4 text-sm font-medium text-white"
+                    >
+                      Send confirmation on WhatsApp
+                    </a>
                   </div>
                 )}
 
