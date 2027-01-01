@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendOrderAlert } from "@/lib/notify";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 type CartLine = { variantId: string; quantity: number };
@@ -149,6 +150,24 @@ export async function POST(req: Request) {
     return bad("Could not create your order. Please try again.", 500);
   }
 
-  // 5. Next page shows the bank details and the order number
+  // 5. Tell her straight away (email and/or WhatsApp). A failed alert doesn't stop the order.
+  await sendOrderAlert(
+    "new_order",
+    {
+      reference: order.reference,
+      customer_name: customer.name,
+      customer_phone: customer.phone,
+      customer_email: customer.email || null,
+      fulfillment,
+      address: fulfillment === "delivery" ? customer.address : null,
+      area: fulfillment === "delivery" ? customer.area : null,
+      notes: customer.notes || null,
+      total_kobo: subtotal,
+      items: lines,
+    },
+    new URL(req.url).origin
+  );
+
+  // 6. Next page shows the bank details and the order number
   return NextResponse.json({ redirectUrl: `/order/${order.reference}`, reference: order.reference });
 }

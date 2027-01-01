@@ -29,9 +29,15 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     );
   }
 
+  // Orders she hasn't opened yet, for the badge on "Orders"
+  const { count: newOrders } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .is("seen_at", null);
+
   return (
     <div className="min-h-screen bg-neutral-50">
-      <AdminNav />
+      <AdminNav initialNewOrders={newOrders ?? 0} />
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
     </div>
   );
